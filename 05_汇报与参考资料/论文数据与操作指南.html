@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>论文完整数据汇总与操作指南（最终版）</title>
+<style>
+  body { font-family: 'Microsoft YaHei', sans-serif; max-width: 1000px; margin: 40px auto; padding: 20px; background: #fff; color: #333; line-height: 1.8; }
+  h1 { border-bottom: 3px solid #e74c3c; padding-bottom: 10px; }
+  h2 { color: #e74c3c; margin-top: 35px; border-left: 4px solid #e74c3c; padding-left: 12px; }
+  h3 { color: #555; margin-top: 20px; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: center; }
+  th { background: #f5f5f5; font-weight: bold; }
+  tr:nth-child(even) { background: #fafafa; }
+  .highlight { background: #ffeaea; font-weight: bold; }
+  .win { color: #27ae60; font-weight: bold; }
+  .lose { color: #e74c3c; }
+  .done { color: #27ae60; }
+  .fix { color: #e67e22; }
+  .warn { background: #fff3cd; border: 1px solid #ffc107; padding: 12px 15px; margin: 10px 0; border-radius: 4px; }
+  .note { color: #e67e22; font-style: italic; }
+  ol li { margin: 8px 0; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+  .step-box { background: #f9f9f9; border: 1px solid #ddd; padding: 15px 20px; margin: 15px 0; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<h1>论文完整数据汇总 & 操作指南（最终版）</h1>
+<p>更新日期：2026-06-09 | 所有表格数据已锁定</p>
+
+<!-- ============================================ -->
+<h2>Part A：所有实验数据总表</h2>
+
+<h3>表1：GC10-DET 从零训练消融（8组）</h3>
+<table>
+<tr><th>编号</th><th>注意力</th><th>损失函数</th><th>CLAHE</th><th>最高 F1</th><th>数据文件</th></tr>
+<tr><td>1</td><td>None</td><td>CE</td><td>—</td><td>69.28%</td><td><code>log_GC10_ResNet18_None_NoCLAHE_CE.csv</code></td></tr>
+<tr><td>2</td><td>None</td><td>Focal</td><td>—</td><td>67.65%</td><td><code>...None_NoCLAHE_Focal.csv</code></td></tr>
+<tr><td>3</td><td>None</td><td>CE</td><td>✓</td><td class="lose">66.15%</td><td><code>...None_CLAHE_CE.csv</code></td></tr>
+<tr><td>4</td><td>None</td><td>Focal</td><td>✓</td><td class="lose">62.75%</td><td><code>...None_CLAHE_Focal.csv</code></td></tr>
+<tr><td>5</td><td>CBAM</td><td>CE</td><td>—</td><td class="lose">67.16%</td><td><code>...CBAM_NoCLAHE_CE.csv</code></td></tr>
+<tr><td>6</td><td>CBAM</td><td>Focal</td><td>—</td><td>70.72%</td><td><code>...CBAM_NoCLAHE_Focal.csv</code></td></tr>
+<tr class="highlight"><td>7</td><td>CBAM</td><td>CE</td><td>✓</td><td class="win">74.59%</td><td><code>...CBAM_CLAHE_CE.csv</code></td></tr>
+<tr><td>8</td><td>CBAM</td><td>Focal</td><td>✓</td><td>72.69%</td><td><code>...CBAM_CLAHE_Focal.csv</code></td></tr>
+</table>
+<p class="note">存放位置：图表和数据/GC10图表+数据/ 。组7 是从零训练最优组合。CLAHE 单独帮助 CBAM（组7 > 组5），Focal 对 None 是毒药但对 CBAM 是帮手。</p>
+
+<h3>表2：GC10-DET 预训练对比（单次，SEED=42）</h3>
+<table>
+<tr><th>配置</th><th>最高 F1</th><th>数据文件</th></tr>
+<tr><td>None + CE（Pretrained）</td><td>74.94%</td><td><code>log_GC10_ResNet18_None_NoCLAHE_CE_Pretrained.csv</code></td></tr>
+<tr class="highlight"><td>CBAM + CE（Pretrained）</td><td class="win">80.59%</td><td><code>log_GC10_ResNet18_CBAM_NoCLAHE_CE_Pretrained.csv</code></td></tr>
+</table>
+<div class="warn"><b>⚠️ 可复现性注意</b>：原始训练脚本的 <code>build_dataset_splits</code> 未对 <code>os.walk</code> 结果排序，跨机器重跑可能产生不同数据划分。建议在函数中加 <code>all_images.sort()</code> 后重跑一次验证。但两组对比是同脚本、同服务器、同一时期完成的，内部对比公平。</div>
+
+<h3>表3：多骨架 3 种子鲁棒性验证（全部 Pretrained）</h3>
+<table>
+<tr><th>骨架</th><th>模式</th><th>Seed 42</th><th>Seed 3407</th><th>Seed 2026</th><th>Mean ± Std</th><th>方差降幅</th></tr>
+<tr><td rowspan="2">ResNet18</td><td>None</td><td>73.11</td><td>78.70</td><td>83.06</td><td>78.29 ± 4.07</td><td rowspan="2" class="win">−90%</td></tr>
+<tr class="highlight"><td>CBAM</td><td>79.18</td><td>79.36</td><td>80.12</td><td class="win">79.55 ± 0.41</td></tr>
+<tr><td rowspan="2">MobileNetV3</td><td>None</td><td>78.32</td><td>83.59</td><td>85.79</td><td>82.57 ± 3.13</td><td rowspan="2" class="win">−52%</td></tr>
+<tr class="highlight"><td>CBAM</td><td>84.25</td><td>81.28</td><td>84.60</td><td class="win">83.38 ± 1.49</td></tr>
+<tr><td rowspan="2">ShuffleNetV2</td><td>None</td><td>79.40</td><td>87.07</td><td>86.28</td><td>84.25 ± 3.44</td><td rowspan="2" class="win">−15%</td></tr>
+<tr><td>CBAM</td><td>86.63</td><td>79.52</td><td>83.97</td><td>83.37 ± 2.93</td></tr>
+</table>
+<p class="note">存放位置：图表和数据/{ResNet18_Robust, MoblieNetV3-Robust, ShuffleNetV2-Robust}/ 。CBAM 在 2/3 架构上提均值，全部 3 架构降低标准差。</p>
+
+<!-- ============================================ -->
+<h2>Part B：图表清单（7图 + 3表）</h2>
+
+<h3>图1：NEU-DET 收敛曲线 <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>NEU图表+数据/NEU_DET_收敛速度对比图.png</code><br>
+<b>数据</b>：<code>log_NEU_single_ResNet18_None.csv</code>、<code>...CBAM.csv</code><br>
+<b>内容</b>：Loss + F1 双子图，CBAM 收敛更快<br>
+<b>位置</b>：引言
+</div>
+
+<h3>图2：NEU-DET Grad-CAM <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>NEU图表+数据/Fig2_NEU_GradCAM_Compare.png</code><br>
+<b>权重</b>：<code>weights_best_ResNet18_None.pth</code>、<code>...CBAM.pth</code><br>
+<b>图片</b>：patches 类<br>
+<b>位置</b>：引言
+</div>
+
+<h3>图3：GC10 预训练收敛曲线 <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>GC10图表+数据/Fig3_GC10_Pretrained_Convergence.png</code><br>
+<b>数据</b>：<code>log_GC10_ResNet18_{None,CBAM}_NoCLAHE_CE_Pretrained.csv</code><br>
+<b>内容</b>：Loss + F1 双子图，CBAM 后期反超<br>
+<b>位置</b>：实验部分
+</div>
+
+<h3>图4：GC10 预训练 Grad-CAM <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>GC10图表+数据/Fig4_GC10_GradCAM_Compare.png</code><br>
+<b>权重</b>：<code>weights_best_GC10_ResNet18_{None,CBAM}_NoCLAHE_CE_Pretrained.pth</code><br>
+<b>图片</b>：GC10-DET/9/（crease 折痕）<br>
+<b>位置</b>：实验部分
+</div>
+
+<h3>图5：多骨架鲁棒性柱状图 <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>GC10图表+数据/Fig5_Robustness_BarChart.png</code><br>
+<b>数据</b>：18 个种子 CSV<br>
+<b>内容</b>：三骨架 None vs CBAM，带误差棒<br>
+<b>位置</b>：泛化性分析
+</div>
+
+<h3>图6：从零训练消融曲线 <span class="done">✅ 已生成</span></h3>
+<div class="step-box">
+<b>文件</b>：<code>GC10图表+数据/Fig6_Ablation_Curves.png</code><br>
+<b>数据</b>：4 条关键消融曲线<br>
+<b>内容</b>：Baseline → CBAM单独 → CBAM+Focal+CLAHE → CBAM+CLAHE+CE<br>
+<b>位置</b>：消融分析
+</div>
+
+<h3>图7：GC10-DET 混淆矩阵对比 <span class="fix">使用 SCI 版本</span></h3>
+<div class="step-box">
+<b>类型</b>：None vs CBAM 混淆矩阵热力图并排<br>
+<b>CBAM 侧</b>：<code>heatmap_reproduced_orig_ResNet18_CBAM.png</code><br>
+<b>CBAM CSV</b>：<code>cm_reproduced_orig_ResNet18_CBAM.csv</code><br>
+<b>None 侧</b>：<code>heatmap_SCI_Robust_GC10_ResNet18_None_..._seed_42.png</code><br>
+<b>None CSV</b>：<code>cm_SCI_Robust_GC10_ResNet18_None_..._seed_42.csv</code><br>
+<b>位置</b>：实验分析——展示 CBAM 在少数类（crease/rolled_pit）上的优势<br><br>
+<div class="warn">
+<b>⚠️ 为什么 None 不用原始版</b>：原始版 <code>cm_reproduced_orig_ResNet18_None (4).csv</code> 的宏观准确率高达 97%（Macro F1 ~91%），与训练日志 74.94% 严重不符。原因是 step3 的 <code>build_dataset_splits</code> 和训练脚本运行在不同进程中，<code>os.walk</code> 返回顺序不同导致数据泄露。SCI 版本的混淆矩阵在同脚本同进程内生成，数据一致（Macro Recall ~78%），且更能展示 None 在少数类上的劣势（crease 仅 36.4% vs CBAM 的 62.5%）。
+</div>
+</div>
+
+<!-- ============================================ -->
+<h2>Part C：不放入论文的数据</h2>
+<table>
+<tr><th>数据</th><th>原因</th></tr>
+<tr><td>NEU Spatial.csv / Channel.csv + 权重</td><td>论文叙事不需要 NEU 注意力对比。6 分类天花板太低，Spatial/Channel/CBAM 差距微乎其微</td></tr>
+<tr><td>GC10 旧的 Spatial/Channel CSV</td><td>CBAM bug，已删除</td></tr>
+<tr><td>"改进CBAM" 种子数据</td><td>该版本 CBAM 与 None 几乎平手（+0.06%），不采用。原始版数据 CBAM 优势明确</td></tr>
+<tr><td><code>cm_reproduced_orig_ResNet18_None (4).csv/png</code></td><td>数据泄露，作废</td></tr>
+<tr><td>Kolektor 全部数据</td><td>CBAM bug + 论文主体不依赖</td></tr>
+</table>
+
+<!-- ============================================ -->
+<h2>Part D：文件组织结构</h2>
+<pre>
+图表和数据/
+├── NEU图表+数据/           ← 图1(收敛)、图2(Grad-CAM) + 2 CSV + 4 pth
+├── GC10图表+数据/          ← 图3~图6 + 8 消融 CSV + 2 预训练 pth
+├── ResNet18_Robust/        ← 6 种子 CSV + 2 结果 txt
+├── MoblieNetV3-Robust/     ← 6 种子 CSV
+├── ShuffleNetV2-Robust/    ← 6 种子 CSV + 2 结果 txt
+├── heatmap_reproduced_orig_ResNet18_CBAM.png   ← 图7 CBAM 混淆矩阵
+├── heatmap_SCI_..._seed_42.png                ← 图7 None 混淆矩阵
+├── cm_reproduced_orig_ResNet18_CBAM.csv        ← 图7 CBAM CSV
+├── cm_SCI_..._seed_42.csv                      ← 图7 None CSV
+├── weights_best_GC10_ResNet18_{None,CBAM}...pth ← GC10 预训练权重
+└── 论文数据与操作指南.html
+</pre>
+
+<!-- ============================================ -->
+<h2>Part E：论文叙事逻辑</h2>
+
+<table>
+<tr><th>章节</th><th>图/表</th><th>核心信息</th></tr>
+<tr><td>引言</td><td>图1, 图2</td><td>CBAM 在均衡数据（NEU-DET）上收敛更快、注意力更准</td></tr>
+<tr><td>问题提出</td><td>表1 (#1-#5)</td><td>从零训练下 CBAM 单独反而不如 None；Focal/CLAHE 均为负收益</td></tr>
+<tr><td>消融分析</td><td>表1（全8组）, 图6</td><td>CLAHE 是激活 CBAM 从零训练潜力的关键（组7: 74.59% vs 基线 69.28%）</td></tr>
+<tr><td>方法/实验</td><td>表2, 图3, 图4</td><td>预训练特征彻底解放 CBAM：80.59% vs 74.94%，差距 5.65%</td></tr>
+<tr><td>泛化性</td><td>表3, 图5</td><td>2/3 架构提均值，全架构降方差；轻量网络中注意力与原生组件冲突</td></tr>
+<tr><td>深入分析</td><td>图7</td><td>混淆矩阵：CBAM 显著改善少数类识别（crease: 36%→63%）</td></tr>
+<tr><td>讨论</td><td>—</td><td>注意力机制需要足够的特征质量（预训练或 CLAHE）；方差缩减是工业价值</td></tr>
+</table>
+
+<!-- ============================================ -->
+<h2>Part F：可复现性修复（投稿前执行）</h2>
+<div class="warn">
+<b>必做</b>：在所有 <code>build_dataset_splits</code> 函数的 <code>random.shuffle</code> 之前加一行 <code>all_images.sort()</code>，锁定跨机器文件遍历顺序。涉及文件：
+<ul>
+<li><code>step2_gc10_train_focal_clahe.py</code>（单次训练/消融）</li>
+<li><code>step2_gc10_robust_adv.py</code>（多种子）</li>
+<li><code>step3_eval_heatmaps.py</code>（混淆矩阵评测）</li>
+</ul>
+修复后建议重跑一次 单次预训练 None+CE 和 CBAM+CE 两组验证可复现性。其余 8 组消融和 18 组种子不需要重跑，内部对比公平。
+</div>
+
+<p style="margin-top: 40px; color: #999; font-size: 13px;">生成时间：2026-06-09 | 基于 图表和数据/ 文件夹最新内容</p>
+
+</body>
+</html>

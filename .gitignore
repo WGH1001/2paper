@@ -1,0 +1,36 @@
+# ==============================================================================
+# 2paper Git Ignore Rules (Lightweight GitHub Archive for Code/Logs/Paper Review)
+# ==============================================================================
+
+# 1. Ignore raw datasets & compressed archives (keep 04_数据集/ directory via README.md)
+04_数据集/*
+!04_数据集/README.md
+*.zip
+*.tar
+*.gz
+*.rar
+*.7z
+
+# 2. Ignore PowerPoint presentations & Office temp lock files
+*.ppt
+*.pptx
+~$*.pptx
+~$*.docx
+~$*.xlsx
+
+# 3. Ignore binary PyTorch model checkpoints (~685 MB total; tracked via 权重/README.md manifests)
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# 4. Python / IDE / OS caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
